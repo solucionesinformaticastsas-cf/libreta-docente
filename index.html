@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Libreta docente</title>
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d4f5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Libreta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Aspecto elegido en Datos: auto, claro u oscuro. Va acá para que no parpadee al abrir.
+window.ponerTema = () => {
+  let t = 'auto'; try { t = localStorage.getItem('libreta-tema') || 'auto'; } catch { /* sin guardado */ }
+  if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+  document.documentElement.dataset.tema = t;
+};
+ponerTema();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ponerTema);
+</script>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dialogo" aria-labelledby="dlg-titulo"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript>Para usar la libreta tenés que activar JavaScript en el navegador.</noscript>
+<script src="datos.js"></script>
+<script src="calculos.js"></script>
+<script src="archivos.js"></script>
+<script src="app.js"></script>
+<script>navigator.serviceWorker?.register('sw.js').catch(() => {});</script>
+</body>
+</html>

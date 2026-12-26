@@ -1,0 +1,17 @@
+{
+  "name": "Libreta docente",
+  "short_name": "Libreta",
+  "description": "Asistencia, notas, alumnos y unidades en un solo lugar.",
+  "lang": "es-AR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d4f5a",
+  "theme_color": "#0d4f5a",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
