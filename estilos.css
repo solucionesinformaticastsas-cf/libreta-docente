@@ -38,12 +38,14 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .clave{position:relative;display:block;margin-top:5px}.clave input{padding-right:54px}
 .ojo{position:absolute;right:1px;bottom:1px;width:46px;height:44px;min-height:0;padding:10px;border:0;color:var(--gris)}
 .ojo svg{display:block;width:24px;height:24px}
+.ingreso .bien{color:var(--bien)}
 .prueba{background:var(--campo);border-radius:8px;padding:14px 16px;font-size:15px}
 
 /* Marco */
 .marco{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .lado{background:var(--menu);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
 .marca{font-size:20px;font-weight:700;padding-inline:12px}
+.nube{display:block;font:400 13px/1.35 "Nunito Sans",system-ui,sans-serif;color:var(--menu-t)}
 .lado label{color:var(--menu-t);font-weight:400;font-size:14px;padding-inline:4px}
 .lado select{color:var(--tinta)}.lado :focus-visible{outline-color:#ffd166}
 nav{display:grid;gap:4px}
@@ -101,7 +103,9 @@ dialog form{display:grid;gap:16px}dialog .acciones{justify-content:end}
 #aviso.ver{display:flex}#aviso button{background:none;border:0;color:var(--aviso-t);text-decoration:underline;padding:6px;min-height:44px}
 #aviso p{padding-block:6px}
 
-.tabla-alumnos td:nth-child(4),.tabla-alumnos th:nth-child(4){padding-left:48px}
+.tabla-alumnos td:last-child,.tabla-alumnos th:last-child{padding-left:28px}.tabla-alumnos .final{font-weight:700}
+.modo{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--campo);border-radius:10px;width:max-content;max-width:100%}.modo button{border-color:transparent;background:none;color:var(--tinta)}.modo button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}
+#k-nueva[hidden]{display:none}.par{align-items:end}
 
 @media(max-width:1000px){.marcas .largo{display:none}.marcas .corto{display:inline}.marcas span{min-width:44px}.dos{grid-template-columns:1fr}}
 @media(max-width:760px){
@@ -117,10 +121,10 @@ dialog form{display:grid;gap:16px}dialog .acciones{justify-content:end}
  .cifras{grid-template-columns:1fr 1fr}.cifras div{padding:14px 16px}.cifras div:nth-child(3){border-left:0}.cifras div:nth-child(n+3){border-top:1px solid var(--linea)}.cifras b{font-size:28px}
  .titulo{align-items:center;margin-bottom:16px}.portada .acciones{width:100%}.portada .acciones>*{flex:1}
  .barra label{flex:1 1 200px}.largo-pc{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .tabla-alumnos thead{display:none}.tabla-alumnos tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--linea)}
- .tabla-alumnos td:nth-child(n){padding:0;border:0;text-align:left}.tabla-alumnos td:nth-child(1){grid-area:1/1}.tabla-alumnos td:nth-child(4){grid-area:1/2;justify-self:end}
- .tabla-alumnos td:nth-child(2),.tabla-alumnos td:nth-child(3){font-size:14px;color:var(--suave)}.tabla-alumnos td[data-l]::before{content:attr(data-l) ": "}
- .tabla-alumnos td.num:nth-child(3){justify-self:end}
+ .modo{width:auto}.modo button{flex:1}.tabla-periodos{font-size:15px}.tabla-periodos th,.tabla-periodos td{padding-inline:5px}
+ .tabla-alumnos thead{display:none}.tabla-alumnos tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--linea)}
+ .tabla-alumnos td:nth-child(n){padding:0;border:0;text-align:left}.tabla-alumnos td:nth-child(1){flex:1 1 calc(100% - 140px)}.tabla-alumnos td.num{order:3;font-size:14px;color:var(--suave)}.tabla-alumnos td.final{color:var(--tinta)}
+ .tabla-alumnos td[data-l]::before{content:attr(data-l) ": "}
 }
 @media(min-width:761px){.lado{padding-top:max(24px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left))}main{padding-right:max(clamp(16px,4vw,56px),env(safe-area-inset-right))}}
 @media(prefers-reduced-motion:no-preference){button,nav a,.marcas span{transition:background-color .12s}}

@@ -6,9 +6,9 @@
     docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', [0x50, 0x4b, 0x03, 0x04]]
   };
   const MAXIMO = 10 * 1024 * 1024;
-  let abierta;
+  let abierta, nombre = 'libreta-docente-archivos';
   const base = () => abierta ||= new Promise((si, no) => {
-    const p = indexedDB.open('libreta-docente-archivos', 1);
+    const p = indexedDB.open(nombre, 1);
     p.onupgradeneeded = () => p.result.createObjectStore('archivos');
     p.onsuccess = () => si(p.result);
     p.onerror = () => { abierta = null; no(p.error); };
@@ -34,6 +34,9 @@
   }
   g.Archivos = {
     revisar, aTexto, aBlob, mimes: Object.values(TIPOS).map(t => t[0]),
+    // Cada cuenta tiene su propio lugar en el dispositivo.
+    async deCuenta(uid) { (await abierta?.catch(() => null))?.close(); abierta = null; nombre = 'libreta-docente-archivos' + (uid ? '-' + uid : ''); },
+    async borrarTodo() { (await abierta?.catch(() => null))?.close(); abierta = null; indexedDB.deleteDatabase(nombre); },
     guardar: (id, blob) => usar('readwrite', s => s.put(blob, id)),
     leer: id => usar('readonly', s => s.get(id)),
     vaciar: () => usar('readwrite', s => s.clear())
