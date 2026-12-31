@@ -138,12 +138,32 @@ const FALLAS = {
   sesion: 'El enlace venció. Pedí otro.', otra: 'No se pudo completar. Probá de nuevo en un rato.'
 };
 function ojito() {
-  $('#ojo').onclick = () => {
-    const c = $('#clave'), ver = c.type === 'password';
+  document.querySelectorAll('.ojo').forEach(o => o.onclick = () => {
+    const c = o.previousElementSibling, ver = c.type === 'password';
     c.type = ver ? 'text' : 'password';
-    $('#ojo').innerHTML = OJO(ver);
-    $('#ojo').setAttribute('aria-pressed', ver);
-    $('#ojo').setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    o.innerHTML = OJO(ver);
+    o.setAttribute('aria-pressed', ver);
+    o.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  });
+}
+const claveMal = x => x.codigo === 'same_password' ? 'Elegí una distinta de la que ya tenías.' : x.codigo === 'weak_password' ? 'Es fácil de adivinar. Probá con otra más larga.' : FALLAS[x.tipo] || FALLAS.otra;
+function formClave() {
+  const c = (id, l, ac) => `<label for="${id}">${l}<span class="clave"><input id="${id}" type="password" autocomplete="${ac}"><button type="button" class="ojo" aria-label="Mostrar contraseña" aria-pressed="false">${OJO(false)}</button></span></label>`;
+  abrir('Cambiar contraseña', `<input type="email" autocomplete="username" value="${esc(cuenta.correo)}" hidden>` + c('w-actual', 'Contraseña actual', 'current-password') + c('w-nueva', 'Contraseña nueva, de 10 caracteres o más', 'new-password'), () => {});
+  ojito();
+  $('form', dlg).onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, a = $('#w-actual', f), n = $('#w-nueva', f), err = $('.error', f), b = $('.primario', f);
+    const mal = (t, i) => { err.textContent = t; [a, n].forEach(x => x.removeAttribute('aria-invalid')); i?.setAttribute('aria-invalid', 'true'); i?.focus(); };
+    if (!a.value) return mal('Escribí tu contraseña actual.', a);
+    if (n.value.length < 10) return mal('La nueva tiene que tener 10 caracteres o más.', n);
+    if (a.value === n.value) return mal('Elegí una distinta de la que ya tenías.', n);
+    mal(''); b.disabled = true;
+    try {
+      await NUBE.cambiarClave(a.value, n.value);
+      if (f.isConnected) dlg.close();
+      avisar('Contraseña cambiada. En tus otros dispositivos puede pedirte ingresar de nuevo.');
+    } catch (x) { b.disabled = false; x.tipo === 'clave' ? mal('La contraseña actual no es esa.', a) : mal(claveMal(x), n); }
   };
 }
 // Se abre desde el correo de invitación o de contraseña olvidada.
@@ -161,7 +181,7 @@ function elegirClave() {
     if (k.length < 10) { err.textContent = 'Tiene que tener 10 caracteres o más.'; return $('#clave').focus(); }
     b.disabled = true; err.textContent = '';
     try { await NUBE.ponerClave(k); fija = null; abrirCuenta(NUBE.sesion()); }
-    catch (x) { b.disabled = false; err.textContent = x.codigo === 'same_password' ? 'Elegí una distinta de la que ya tenías.' : x.codigo === 'weak_password' ? 'Es fácil de adivinar. Probá con otra más larga.' : FALLAS[x.tipo] || FALLAS.otra; }
+    catch (x) { b.disabled = false; err.textContent = claveMal(x); }
   };
 }
 
@@ -331,7 +351,7 @@ const VISTAS = {
   datos() {
     const e = escuela();
     return ['Datos', `<div class="titulo"><h1>Datos</h1></div>
-      ${cuenta ? `<section style="margin:0 0 32px"><h2>Tu cuenta</h2><p style="overflow-wrap:anywhere">Entraste como <strong>${esc(cuenta.correo)}</strong>.</p><p class="suave" style="margin-bottom:12px">Tus datos se ven en todos los dispositivos donde entres con esta cuenta. Sin internet, se guardan acá y suben cuando vuelve la conexión. Por ahora, usá solo alumnos inventados.</p><div class="acciones"><button data-a="reingresar" id="b-reingresar" class="primario" ${estadoNube === 'sesion' ? '' : 'hidden'}>Volver a ingresar</button><button data-a="sincronizar">Sincronizar ahora</button><button data-a="salir">Cerrar sesión</button></div></section>` : ''}
+      ${cuenta ? `<section style="margin:0 0 32px"><h2>Tu cuenta</h2><p style="overflow-wrap:anywhere">Entraste como <strong>${esc(cuenta.correo)}</strong>.</p><p class="suave" style="margin-bottom:12px">Tus datos se ven en todos los dispositivos donde entres con esta cuenta. Sin internet, se guardan acá y suben cuando vuelve la conexión. Por ahora, usá solo alumnos inventados.</p><div class="acciones"><button data-a="reingresar" id="b-reingresar" class="primario" ${estadoNube === 'sesion' ? '' : 'hidden'}>Volver a ingresar</button><button data-a="sincronizar">Sincronizar ahora</button><button data-a="cambiar-clave">Cambiar contraseña</button><button data-a="salir">Cerrar sesión</button></div></section>` : ''}
       <div class="dos"><div><section style="margin-top:0"><h2>Fechas del ciclo ${ciclo().anio}</h2><form id="f-fechas" class="ficha" novalidate><p class="suave">Marcan qué clases y notas entran en cada cuatrimestre. Valen para todos tus cursos de ${esc(e.nombre)}.</p><div class="par">${periodos().map((p, i, ps) => campo(`f-${2 * i}`, i ? `Inicio del ${esc(p.nombre)}` : 'Inicio de clases', p.fecha_inicio, 'type="date"') + campo(`f-${2 * i + 1}`, i === ps.length - 1 ? 'Fin de clases' : `Fin del ${esc(p.nombre)}`, p.fecha_fin, 'type="date"')).join('')}</div><p class="error" role="alert"></p><div class="acciones"><button class="primario">Guardar fechas</button></div></form></section>
       <section><h2>Reglas de la escuela</h2><form id="f-reglas" class="ficha" novalidate><p class="suave">Se usan para calcular quién queda libre o intensifica en ${esc(e.nombre)}.</p><div class="par"><label>Límite de faltas<input id="r-limite" inputmode="decimal" value="${num(e.max_inasistencias)}"></label><label>Nota para aprobar<input id="r-nota" inputmode="decimal" value="${num(e.nota_aprobacion)}"></label></div>${opciones('r-partic', 'Participación en clase', { 0: 'Se muestra aparte', 1: 'Cuenta como una nota más por cuatrimestre' }, `${e.participacion_cuenta}`)}<p class="error" role="alert"></p><div class="acciones"><button class="primario">Guardar reglas</button></div></form></section>
       <section><h2>Cursos</h2><p class="suave" style="margin-bottom:12px">Podés llevar varios cursos y cambiar de uno a otro desde el menú.</p><button data-a="curso">Agregar curso</button></section>
@@ -667,7 +687,7 @@ const ACCIONES = {
   restaurar: () => $('#archivo').click(),
   ejemplo: () => abrir('Volver a los datos de ejemplo', '<p>Se va a borrar todo lo que cargaste en ' + (cuenta ? 'tu cuenta, en todos tus dispositivos' : AQUI) + '. No se puede deshacer.</p>', () => { if (cuenta) reemplazar(ejemplo()); else db = ejemplo(); asigId = null; elegirCurso(); guardar(); Archivos.vaciar().catch(() => {}); ir('inicio'); avisar('Listo, volviste a los datos de ejemplo.'); }, { boton: 'Borrar lo cargado', rojo: true }),
   sincronizar() { ponerEstado('subiendo'); if (!db) dibujar(); sincronizar(); },
-  reingresar: () => ingreso(),
+  reingresar: () => ingreso(), 'cambiar-clave': formClave,
   salir() {
     if (cuenta) {
       const n = db ? NUBE.pendientes(db) : 0;

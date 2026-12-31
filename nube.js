@@ -71,6 +71,8 @@
   }
   const recuperar = correo => pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { metodo: 'POST', cuerpo: { email: correo } });
   const ponerClave = clave => conCuenta('/auth/v1/user', { metodo: 'PUT', cuerpo: { password: clave } });
+  // Pide la actual para que nadie la cambie desde un dispositivo que quedó abierto.
+  async function cambiarClave(actual, nueva) { await entrar(sesion().correo, actual); await ponerClave(nueva); }
   async function salir() {
     const s = sesion(); localStorage.removeItem(SESION);
     if (s) await pedir('/auth/v1/logout?scope=local', { metodo: 'POST', token: s.a, espera: 5000 }).catch(() => {});
@@ -147,5 +149,5 @@
   const bajarArchivo = f => conCuenta(`/storage/v1/object/authenticated/materiales/${f.ruta}`, { crudo: true, espera: 120000 });
   const borrarArchivo = f => conCuenta('/storage/v1/object/materiales', { metodo: 'DELETE', cuerpo: { prefixes: [f.ruta] } });
 
-  g.Nube = { TABLAS, sesion, entrar, recuperar, ponerClave, salir, llegada, traer, aplicar, subir, pendientes, bajarArchivo, borrarArchivo, uno };
+  g.Nube = { TABLAS, sesion, entrar, recuperar, ponerClave, cambiarClave, salir, llegada, traer, aplicar, subir, pendientes, bajarArchivo, borrarArchivo, uno };
 })(window);
